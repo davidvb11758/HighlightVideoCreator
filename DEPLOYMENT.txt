@@ -1,0 +1,218 @@
+DEPLOYMENT GUIDE
+================
+
+This application can be deployed locally for testing or on a VPS (AlmaLinux/InMotion hosting).
+
+PREREQUISITES
+-------------
+- Docker and Docker Compose installed
+- For VPS: SSH access with sudo privileges
+
+LOCAL DEPLOYMENT (Windows)
+--------------------------
+1. Run the deployment script:
+   deploy-local.bat
+
+2. Access the application at: http://localhost:5000
+
+3. To stop: docker-compose down
+
+LOCAL DEPLOYMENT (Linux/Mac)
+-----------------------------
+1. Make the script executable:
+   chmod +x deploy-local.sh
+
+2. Run the deployment script:
+   ./deploy-local.sh
+
+3. Access the application at: http://localhost:5000
+
+4. To stop: docker-compose down
+
+VPS DEPLOYMENT (AlmaLinux/InMotion)
+-----------------------------------
+
+STEP 1: Install Docker on AlmaLinux
+------------------------------------
+SSH into your VPS and run:
+
+sudo dnf config-manager --add-repo=https://download.docker.com/linux/centos/docker-ce.repo
+sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+sudo systemctl start docker
+sudo systemctl enable docker
+sudo usermod -aG docker $USER
+
+Log out and back in for group changes to take effect.
+
+Install Docker Compose (standalone):
+sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+
+Verify installation:
+docker --version
+docker-compose --version
+
+STEP 2: Upload Application Files
+---------------------------------
+Option A: Using git (recommended)
+git clone <your-repository-url>
+cd HilightVideoCreator
+
+Option B: Using SCP/SFTP
+Upload the entire application directory to your VPS
+
+STEP 3: Configure Environment
+------------------------------
+Copy the VPS environment configuration:
+cp env.vps.example .env
+
+Generate a secure Flask secret key:
+python generate-secret-key.py
+
+Edit .env and add the generated key:
+nano .env
+# Set FLASK_SECRET=<your-generated-key>
+
+STEP 4: Deploy the Application
+-------------------------------
+Make the deployment script executable:
+chmod +x deploy-vps.sh
+
+Run the deployment:
+./deploy-vps.sh
+
+STEP 5: Configure Firewall
+---------------------------
+Allow traffic on your chosen port (default 8080):
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload
+
+Or allow HTTP/HTTPS if using reverse proxy:
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=https
+sudo firewall-cmd --reload
+
+OPTIONAL: Set Up Reverse Proxy (Nginx)
+---------------------------------------
+Install Nginx:
+sudo dnf install -y nginx
+sudo systemctl start nginx
+sudo systemctl enable nginx
+
+Create Nginx configuration:
+sudo nano /etc/nginx/conf.d/highlightcreator.conf
+
+Add this configuration (adjust domain name):
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        
+        # Increase timeout for video processing
+        proxy_read_timeout 300;
+        proxy_connect_timeout 300;
+        proxy_send_timeout 300;
+    }
+}
+
+Test and reload Nginx:
+sudo nginx -t
+sudo systemctl reload nginx
+
+OPTIONAL: SSL/TLS with Let's Encrypt
+-------------------------------------
+Install Certbot:
+sudo dnf install -y certbot python3-certbot-nginx
+
+Get SSL certificate:
+sudo certbot --nginx -d your-domain.com
+
+MAINTENANCE COMMANDS
+--------------------
+View logs:
+docker-compose logs -f
+
+View specific number of lines:
+docker-compose logs --tail=100
+
+Restart application:
+docker-compose restart
+
+Stop application:
+docker-compose down
+
+Update and redeploy:
+git pull  # if using git
+./deploy-vps.sh
+
+Backup data:
+tar -czf backup-$(date +%Y%m%d).tar.gz data/ video_clips/
+
+TROUBLESHOOTING
+---------------
+Check container status:
+docker-compose ps
+
+Check container logs:
+docker-compose logs
+
+Access container shell:
+docker-compose exec highlightcreator /bin/bash
+
+Check disk space:
+df -h
+
+Check memory usage:
+docker stats
+
+Rebuild from scratch:
+docker-compose down -v
+docker-compose build --no-cache
+docker-compose up -d
+
+ENVIRONMENT VARIABLES
+---------------------
+Available in .env file:
+
+FLASK_ENV - development or production
+FLASK_SECRET - Flask secret key for session management (REQUIRED - must be set!)
+HOST_PORT - Port to expose on host (5000 for local, 8080 for VPS)
+CPU_LIMIT - Maximum CPU cores (e.g., 2.0)
+MEMORY_LIMIT - Maximum memory (e.g., 2G)
+CPU_RESERVATION - Reserved CPU cores
+MEMORY_RESERVATION - Reserved memory
+LOG_MAX_SIZE - Maximum log file size
+LOG_MAX_FILE - Number of log files to keep
+
+Generate a secure secret key:
+python generate-secret-key.py
+
+SECURITY RECOMMENDATIONS
+------------------------
+1. CRITICAL: Set FLASK_SECRET in .env before deployment
+   Generate with: python generate-secret-key.py
+   The deployment scripts will check for this and fail if not set
+2. Use strong passwords for any admin features
+3. Keep Docker and system packages updated
+4. Use HTTPS in production (via reverse proxy with SSL)
+5. Implement rate limiting if exposing to public internet
+6. Regular backups of data/ and video_clips/ directories
+7. Monitor disk space (video clips can consume significant space)
+8. Set up log rotation and monitoring
+
+RESOURCE MONITORING
+-------------------
+Monitor container resources:
+docker stats highlightcreator
+
+Check disk usage:
+du -sh data/ video_clips/ logs/
+
+Clean old videos if needed:
+find video_clips/ -mtime +30 -delete  # Delete files older than 30 days

@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  highlightcreator:
+    build: .
+    container_name: highlightcreator
+    # Port mapping - use different ports for local vs VPS
+    # Local: 5000:5000, VPS: can use 8080:5000 or custom port
+    ports:
+      - "${HOST_PORT:-5000}:5000"
+    volumes:
+      # SQLite database persistence
+      - ./data:/app/data
+      # Video output persistence
+      - ./video_clips:/app/video_clips
+      # Optional: mount logs directory if you want to persist logs
+      - ./logs:/app/data/logs
+    environment:
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - FLASK_SECRET=${FLASK_SECRET}
+      - DOCKER_ENV=1
+    restart: unless-stopped
+    # Health check (built into Dockerfile now, but keeping for docker-compose monitoring)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Resource limits (important for VPS to prevent resource exhaustion)
+    deploy:
+      resources:
+        limits:
+          cpus: '${CPU_LIMIT:-2.0}'
+          memory: ${MEMORY_LIMIT:-2G}
+        reservations:
+          cpus: '${CPU_RESERVATION:-0.5}'
+          memory: ${MEMORY_RESERVATION:-512M}
+    # Logging configuration (important for VPS monitoring)
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "${LOG_MAX_SIZE:-10m}"
+        max-file: "${LOG_MAX_FILE:-3}"

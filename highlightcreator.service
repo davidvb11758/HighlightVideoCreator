@@ -1,0 +1,28 @@
+# Systemd service file for Highlight Video Creator
+# This ensures the application starts automatically on VPS boot
+#
+# Installation instructions:
+# 1. Edit this file and replace /path/to/HilightVideoCreator with your actual path
+# 2. Copy to systemd directory: sudo cp highlightcreator.service /etc/systemd/system/
+# 3. Reload systemd: sudo systemctl daemon-reload
+# 4. Enable service: sudo systemctl enable highlightcreator
+# 5. Start service: sudo systemctl start highlightcreator
+# 6. Check status: sudo systemctl status highlightcreator
+
+[Unit]
+Description=Highlight Video Creator Docker Container
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/path/to/HilightVideoCreator
+ExecStart=/usr/local/bin/docker-compose up -d
+ExecStop=/usr/local/bin/docker-compose down
+TimeoutStartSec=300
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

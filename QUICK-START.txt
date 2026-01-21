@@ -1,0 +1,60 @@
+QUICK START GUIDE
+=================
+
+LOCAL TESTING (Windows)
+-----------------------
+1. Copy env.local.example to .env
+2. Generate secret: python generate-secret-key.py
+3. Add FLASK_SECRET to .env with the generated key
+4. Run: deploy-local.bat
+5. Open browser: http://localhost:5000
+6. To stop: docker-compose down
+
+LOCAL TESTING (Linux/Mac)
+--------------------------
+1. cp env.local.example .env
+2. python generate-secret-key.py
+3. Add FLASK_SECRET to .env with the generated key
+4. chmod +x deploy-local.sh && ./deploy-local.sh
+5. Open browser: http://localhost:5000
+6. To stop: docker-compose down
+
+VPS DEPLOYMENT (AlmaLinux)
+---------------------------
+1. Install Docker:
+   sudo dnf config-manager --add-repo=https://download.docker.com/linux/centos/docker-ce.repo
+   sudo dnf install -y docker-ce docker-ce-cli containerd.io
+   sudo systemctl start docker && sudo systemctl enable docker
+   sudo usermod -aG docker $USER
+   
+   # Log out and back in, then install docker-compose:
+   sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+   sudo chmod +x /usr/local/bin/docker-compose
+
+2. Upload/clone application to VPS
+
+3. Configure environment:
+   cp env.vps.example .env
+   python generate-secret-key.py  # Generate secure Flask secret
+   nano .env  # Set FLASK_SECRET to the generated value
+
+4. Deploy:
+   chmod +x deploy-vps.sh
+   ./deploy-vps.sh
+
+4. Open firewall:
+   sudo firewall-cmd --permanent --add-port=8080/tcp
+   sudo firewall-cmd --reload
+
+5. Access: http://your-vps-ip:8080
+
+For detailed instructions, SSL setup, and nginx reverse proxy configuration,
+see DEPLOYMENT.txt
+
+COMMON COMMANDS
+---------------
+View logs:          docker-compose logs -f
+Stop app:           docker-compose down
+Restart:            docker-compose restart
+Check status:       docker-compose ps
+Rebuild:            docker-compose up --build -d

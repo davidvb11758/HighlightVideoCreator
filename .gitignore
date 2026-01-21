@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+data/*.sqlite
+
+# Video files
+video_clips/*.mp4
+video_clips/*.avi
+video_clips/*.mov
+
+# Logs
+logs/
+*.log
+data/logs/
+
+# Environment files
+.env
+.env.local
+.env.vps
+.env.production
+.env.development
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Windows
+ffmpeg/
+
+# Backups
+*.tar.gz
+*.zip
+backup-*/

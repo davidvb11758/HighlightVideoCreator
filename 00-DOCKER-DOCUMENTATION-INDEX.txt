@@ -1,0 +1,373 @@
+DOCKER DOCUMENTATION INDEX
+==========================
+
+Welcome to the Highlight Video Creator Docker deployment documentation.
+This index helps you find the right documentation for your needs.
+
+QUICK START
+-----------
+Just want to get started quickly?
+
+→ QUICK-START.txt
+  One-page quick reference for local and VPS deployment
+  Perfect for: Getting up and running fast
+
+GETTING STARTED
+---------------
+
+For Local Testing (Windows):
+  1. Read: QUICK-START.txt (Local Testing - Windows section)
+  2. Run: deploy-local.bat
+  3. Access: http://localhost:5000
+
+For Local Testing (Linux/Mac):
+  1. Read: QUICK-START.txt (Local Testing - Linux/Mac section)
+  2. Run: ./deploy-local.sh
+  3. Access: http://localhost:5000
+
+For VPS Deployment (AlmaLinux):
+  1. Read: VPS-DEPLOYMENT-CHECKLIST.txt (complete walkthrough)
+  2. Follow step-by-step instructions
+  3. Run: ./deploy-vps.sh
+
+DOCUMENTATION FILES
+-------------------
+
+QUICK-START.txt
+  What: One-page quick reference
+  For: Everyone
+  When: First deployment
+  Contains: Basic commands for local and VPS deployment
+
+DEPLOYMENT.txt
+  What: Comprehensive deployment guide
+  For: VPS administrators, DevOps
+  When: Detailed VPS setup needed
+  Contains: Full instructions for AlmaLinux VPS deployment, Docker
+           installation, nginx setup, SSL configuration
+
+VPS-DEPLOYMENT-CHECKLIST.txt
+  What: Step-by-step deployment checklist
+  For: VPS administrators
+  When: First-time VPS deployment
+  Contains: Complete checklist from server provision to monitoring
+
+DOCKER-SETUP-SUMMARY.txt
+  What: Technical overview of Docker configuration
+  For: Developers, DevOps engineers
+  When: Understanding the Docker setup
+  Contains: File descriptions, configurations, environment variables,
+           resource usage, troubleshooting
+
+DEPLOYMENT-COMPARISON.txt
+  What: Side-by-side comparison of deployment options
+  For: Decision makers, architects
+  When: Choosing between local and VPS deployment
+  Contains: Feature comparison, requirements, costs, use cases
+
+00-DOCKER-DOCUMENTATION-INDEX.txt (this file)
+  What: Navigation guide for all documentation
+  For: Everyone
+  When: Finding the right documentation
+  Contains: This index
+
+CONFIGURATION FILES
+-------------------
+
+env.local.example
+  Purpose: Environment configuration template for local testing
+  Usage: Copy to .env for local deployment
+  Contains: Development-friendly settings (relaxed limits, debug mode)
+
+env.vps.example
+  Purpose: Environment configuration template for VPS production
+  Usage: Copy to .env for VPS deployment
+  Contains: Production settings (conservative limits, optimized logging)
+
+nginx.conf.example
+  Purpose: Nginx reverse proxy configuration
+  Usage: Copy to /etc/nginx/conf.d/ on VPS
+  Contains: Proxy settings, SSL placeholders, security headers
+
+highlightcreator.service
+  Purpose: Systemd service definition
+  Usage: Install to /etc/systemd/system/ on VPS
+  Contains: Auto-start configuration for VPS
+
+DEPLOYMENT SCRIPTS
+------------------
+
+deploy-local.bat
+  Platform: Windows
+  Purpose: Automated local deployment
+  Usage: Double-click or run from command prompt
+  What it does: Sets up environment, creates directories, builds and
+               starts Docker container
+
+deploy-local.sh
+  Platform: Linux/Mac
+  Purpose: Automated local deployment
+  Usage: chmod +x deploy-local.sh && ./deploy-local.sh
+  What it does: Same as Windows version, bash script
+
+deploy-vps.sh
+  Platform: AlmaLinux VPS
+  Purpose: Automated VPS deployment
+  Usage: chmod +x deploy-vps.sh && ./deploy-vps.sh
+  What it does: Production deployment with safety checks, builds container,
+               configures environment
+
+backup-vps.sh
+  Platform: AlmaLinux VPS
+  Purpose: Backup data and video clips
+  Usage: ./backup-vps.sh (or via cron job)
+  What it does: Creates timestamped backup, manages retention, reports status
+
+restore-vps.sh
+  Platform: AlmaLinux VPS
+  Purpose: Restore from backup
+  Usage: ./restore-vps.sh (interactive)
+  What it does: Lists backups, restores selected backup, creates safety backup
+
+DOCKER FILES
+------------
+
+Dockerfile
+  Purpose: Container image definition
+  Contains: Python 3.11, FFmpeg, security hardening (non-root user),
+           health checks
+
+docker-compose.yml
+  Purpose: Service orchestration
+  Contains: Port mapping, volume mounts, environment variables,
+           resource limits, logging configuration
+
+.dockerignore
+  Purpose: Build optimization
+  Contains: Files to exclude from Docker image (venv, logs, data, etc.)
+
+CORE APPLICATION FILES
+----------------------
+
+app.py
+  Flask application entry point
+
+requirements.txt
+  Python dependencies (Flask, Pillow)
+
+[Other application files...]
+  api/, models/, services/, static/, templates/, etc.
+
+DECISION TREES
+--------------
+
+"Which documentation should I read?"
+
+Are you deploying for the first time?
+  YES → Start with QUICK-START.txt
+  NO → Go to maintenance section below
+
+What's your deployment target?
+  Local Windows → deploy-local.bat + QUICK-START.txt
+  Local Linux/Mac → deploy-local.sh + QUICK-START.txt
+  VPS Production → VPS-DEPLOYMENT-CHECKLIST.txt (full walkthrough)
+
+Do you need to understand the technical details?
+  YES → DOCKER-SETUP-SUMMARY.txt
+  NO → Stick with QUICK-START.txt
+
+Are you deciding between local and VPS?
+  YES → DEPLOYMENT-COMPARISON.txt
+  NO → Proceed with known deployment target
+
+Do you need step-by-step guidance?
+  YES → VPS-DEPLOYMENT-CHECKLIST.txt
+  NO → QUICK-START.txt may be sufficient
+
+COMMON SCENARIOS
+----------------
+
+Scenario: First time deploying locally for testing
+  1. Read: QUICK-START.txt (Local section)
+  2. Run: deploy-local.bat (Windows) or deploy-local.sh (Linux/Mac)
+  3. Test: Open http://localhost:5000
+
+Scenario: First time deploying to production VPS
+  1. Read: VPS-DEPLOYMENT-CHECKLIST.txt (complete walkthrough)
+  2. Prepare: Follow pre-deployment checklist
+  3. Deploy: Follow deployment steps
+  4. Secure: Follow security hardening steps
+  5. Maintain: Set up backups and monitoring
+
+Scenario: Migrating from local to VPS
+  1. Read: DEPLOYMENT-COMPARISON.txt (Migration Path section)
+  2. Read: VPS-DEPLOYMENT-CHECKLIST.txt
+  3. Follow: Migration steps in DEPLOYMENT-COMPARISON.txt
+
+Scenario: Setting up automated backups on VPS
+  1. Read: DEPLOYMENT.txt (Backup Strategy section)
+  2. Test: ./backup-vps.sh manually
+  3. Automate: Add to crontab as shown in documentation
+
+Scenario: Troubleshooting deployment issues
+  1. Check: DOCKER-SETUP-SUMMARY.txt (Troubleshooting section)
+  2. Check: DEPLOYMENT-COMPARISON.txt (Troubleshooting Quick Reference)
+  3. Logs: docker-compose logs -f
+
+Scenario: Understanding resource requirements
+  1. Read: DEPLOYMENT-COMPARISON.txt (Performance Expectations)
+  2. Read: DOCKER-SETUP-SUMMARY.txt (Resource Usage)
+  3. Adjust: Environment variables in .env file
+
+Scenario: Setting up SSL/HTTPS
+  1. Read: DEPLOYMENT.txt (SSL/TLS with Let's Encrypt section)
+  2. Configure: nginx.conf.example
+  3. Install: Certbot and obtain certificate
+
+MAINTENANCE GUIDES
+------------------
+
+Daily Tasks:
+  - Monitor disk space: df -h
+  - Check application status: docker-compose ps
+
+Weekly Tasks:
+  - Review logs: docker-compose logs --tail=100
+  - Verify backups: ls -lh ~/backups/highlightcreator/
+
+Monthly Tasks:
+  - Update system: sudo dnf update
+  - Update Docker: sudo dnf update docker-ce
+  - Clean old videos: find video_clips/ -mtime +30 -delete
+  - Review resource usage: docker stats
+
+Full maintenance guide in: DOCKER-SETUP-SUMMARY.txt
+
+SUPPORT MATRIX
+--------------
+
+Issue Type              Primary Resource                  Secondary Resource
+================================================================================
+Quick commands          QUICK-START.txt                   DEPLOYMENT.txt
+Initial setup           VPS-DEPLOYMENT-CHECKLIST.txt      DEPLOYMENT.txt
+Technical details       DOCKER-SETUP-SUMMARY.txt          Dockerfile
+Configuration           env.*.example files               DOCKER-SETUP-SUMMARY.txt
+Troubleshooting         DOCKER-SETUP-SUMMARY.txt          DEPLOYMENT-COMPARISON.txt
+Comparison/Decisions    DEPLOYMENT-COMPARISON.txt         DOCKER-SETUP-SUMMARY.txt
+Nginx setup             nginx.conf.example                DEPLOYMENT.txt
+Backups                 backup-vps.sh                     DEPLOYMENT.txt
+Security                DEPLOYMENT.txt                    VPS-DEPLOYMENT-CHECKLIST.txt
+
+FILE READING ORDER
+------------------
+
+For Complete Understanding (read in order):
+  1. 00-DOCKER-DOCUMENTATION-INDEX.txt (this file)
+  2. QUICK-START.txt
+  3. DEPLOYMENT-COMPARISON.txt
+  4. DOCKER-SETUP-SUMMARY.txt
+  5. DEPLOYMENT.txt (reference)
+  6. VPS-DEPLOYMENT-CHECKLIST.txt (when deploying)
+
+For Developers:
+  1. QUICK-START.txt
+  2. DOCKER-SETUP-SUMMARY.txt
+  3. Dockerfile and docker-compose.yml
+  4. env.local.example
+
+For DevOps/Administrators:
+  1. DEPLOYMENT-COMPARISON.txt
+  2. VPS-DEPLOYMENT-CHECKLIST.txt
+  3. DEPLOYMENT.txt
+  4. DOCKER-SETUP-SUMMARY.txt
+  5. env.vps.example
+
+For Decision Makers:
+  1. DEPLOYMENT-COMPARISON.txt
+  2. DOCKER-SETUP-SUMMARY.txt (Cost/Performance sections)
+
+DOCUMENTATION CONVENTIONS
+-------------------------
+
+File Types:
+  .txt files = Human-readable documentation
+  .example files = Configuration templates (copy and customize)
+  .sh files = Bash scripts (Linux/Mac/VPS)
+  .bat files = Batch scripts (Windows)
+  .service files = Systemd service definitions
+
+Symbols Used:
+  ☐ Checkbox (in checklists)
+  ✓ Completed/Recommended
+  ☑ Condition/Requirement met
+  → Points to relevant documentation
+  • Bullet point
+  - Sub-item
+
+Text Formatting:
+  UPPERCASE = Section headers, emphasis
+  command = Terminal commands
+  /path/to/file = File paths
+  Variable = Configuration variables
+
+GETTING HELP
+------------
+
+Documentation Issues:
+  1. Check this index for correct documentation
+  2. Review troubleshooting sections
+  3. Check relevant logs
+
+Technical Issues:
+  1. Review DOCKER-SETUP-SUMMARY.txt troubleshooting
+  2. Check Docker logs: docker-compose logs
+  3. Check system logs: journalctl -xe (VPS)
+  4. Contact InMotion VPS support (VPS issues)
+
+UPDATES AND CHANGES
+-------------------
+
+When updating the application:
+  1. Pull/upload new code
+  2. Review DEPLOYMENT.txt for any new requirements
+  3. Run appropriate deploy script
+  4. Check logs for issues
+
+When changing configuration:
+  1. Edit .env file (don't edit .example files)
+  2. Restart: docker-compose restart
+  3. Verify: docker-compose ps
+
+ADDITIONAL RESOURCES
+--------------------
+
+Docker Documentation: https://docs.docker.com
+Docker Compose: https://docs.docker.com/compose/
+AlmaLinux Wiki: https://wiki.almalinux.org
+InMotion VPS Docs: [Your InMotion documentation link]
+Let's Encrypt: https://letsencrypt.org
+Nginx Documentation: https://nginx.org/en/docs/
+
+VERSION INFORMATION
+-------------------
+
+Documentation Version: 1.0
+Last Updated: 2026-01-21
+Compatible With: Docker 20.10+, Docker Compose 2.0+
+Target OS: Windows (local), Linux/Mac (local), AlmaLinux (VPS)
+
+FEEDBACK
+--------
+
+If you find errors in this documentation or have suggestions for improvement,
+please update this documentation or notify the team.
+
+=============================================================================
+                    NAVIGATION COMPLETE - GOOD LUCK!
+=============================================================================
+
+Quick reminder:
+  - Local testing: Run deploy-local.bat/.sh
+  - VPS deployment: Follow VPS-DEPLOYMENT-CHECKLIST.txt
+  - Need help: Check DOCKER-SETUP-SUMMARY.txt troubleshooting
+  - Questions: Review DEPLOYMENT-COMPARISON.txt

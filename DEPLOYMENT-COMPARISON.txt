@@ -1,0 +1,284 @@
+DEPLOYMENT COMPARISON GUIDE
+===========================
+
+This guide compares local testing vs VPS deployment configurations.
+
+ENVIRONMENT CONFIGURATIONS
+--------------------------
+
+                          LOCAL TESTING              VPS PRODUCTION
+================================================================================
+Flask Mode               development                production
+Debug Logging            Enabled                    Disabled
+Port                     5000                       8080 (configurable)
+CPU Limit                2.0 cores                  1.5 cores
+Memory Limit             2G                         1G
+CPU Reservation          0.5 cores                  0.25 cores
+Memory Reservation       512M                       256M
+Log Max Size             10m                        5m
+Log File Count           3                          2
+Auto Restart             Yes                        Yes
+Security User            appuser (UID 1000)         appuser (UID 1000)
+Health Checks            Enabled                    Enabled
+Resource Limits          Relaxed                    Conservative
+
+DEPLOYMENT COMMANDS
+-------------------
+
+                    LOCAL (Windows)          LOCAL (Linux/Mac)        VPS (AlmaLinux)
+========================================================================================
+Setup Script        deploy-local.bat         deploy-local.sh          deploy-vps.sh
+Environment File    env.local.example        env.local.example        env.vps.example
+Start Command       .\deploy-local.bat       ./deploy-local.sh        ./deploy-vps.sh
+Access URL          http://localhost:5000    http://localhost:5000    http://ip:8080
+Stop Command        docker-compose down      docker-compose down      docker-compose down
+
+INFRASTRUCTURE REQUIREMENTS
+----------------------------
+
+                          LOCAL                      VPS
+================================================================================
+OS                       Windows/Mac/Linux          AlmaLinux (RHEL-based)
+Docker                   Docker Desktop             Docker CE
+Docker Compose           Included                   Separate install
+Firewall                 Not required               Required (firewalld)
+Reverse Proxy            Not needed                 Recommended (nginx)
+SSL Certificate          Not needed                 Recommended (Let's Encrypt)
+Domain Name              Not needed                 Recommended
+Public IP                Not needed                 Required
+SSH Access               Not needed                 Required
+Root/Sudo Access         Not needed                 Required (initial setup)
+
+NETWORKING SETUP
+----------------
+
+                          LOCAL                      VPS
+================================================================================
+Port Exposure            5000 (localhost only)      8080 (public) or via proxy
+Firewall Rules           None                       Open 8080/tcp or 80/443
+Load Balancer            Not needed                 Optional
+CDN                      Not needed                 Optional
+DNS                      Not needed                 Required for domain
+
+SECURITY MEASURES
+-----------------
+
+                          LOCAL                      VPS
+================================================================================
+HTTPS/SSL                Not needed                 Strongly recommended
+Secret Key Change        Not critical               CRITICAL
+Firewall                 Not needed                 Required
+SSH Keys                 Not needed                 Required
+Fail2ban                 Not needed                 Recommended
+SELinux                  Not applicable             Consider (AlmaLinux default)
+Regular Updates          Optional                   Required
+Monitoring               Optional                   Recommended
+Rate Limiting            Not needed                 Consider for public
+
+BACKUP STRATEGY
+---------------
+
+                          LOCAL                      VPS
+================================================================================
+Backup Frequency         Optional                   Daily (automated)
+Backup Script            Not needed                 backup-vps.sh
+Backup Location          Local filesystem           ~/backups or remote
+Retention Period         As needed                  30 days default
+Restore Script           Not needed                 restore-vps.sh
+Off-site Backup          Not needed                 Recommended
+
+MAINTENANCE
+-----------
+
+                          LOCAL                      VPS
+================================================================================
+System Updates           As needed                  Monthly
+Docker Updates           As needed                  Monthly
+App Updates              git pull + rebuild         git pull + deploy script
+Log Monitoring           Optional                   Weekly review
+Disk Space Check         Optional                   Daily/weekly
+Performance Monitor      Optional                   Continuous
+Backup Verification      Not needed                 Monthly
+Security Audit           Not needed                 Quarterly
+
+MONITORING
+----------
+
+                          LOCAL                      VPS
+================================================================================
+Application Logs         docker-compose logs        docker-compose logs
+System Logs              Not applicable             journalctl
+Health Checks            Docker internal            Docker + external monitor
+Uptime Monitoring        Not needed                 Recommended
+Alert System             Not needed                 Recommended
+Resource Usage           docker stats               docker stats + system tools
+Error Tracking           Console                    Centralized logging
+
+COST CONSIDERATIONS
+-------------------
+
+                          LOCAL                      VPS
+================================================================================
+Infrastructure           Free (own hardware)        Monthly VPS fee
+Domain Name              Not needed                 Annual fee (optional)
+SSL Certificate          Not needed                 Free (Let's Encrypt)
+Backup Storage           Free (local)               May incur costs
+Bandwidth                Free (unlimited)           May have limits
+Support                  Self                       InMotion support available
+
+SCALABILITY
+-----------
+
+                          LOCAL                      VPS
+================================================================================
+Horizontal Scaling       Not applicable             Possible (multi-VPS)
+Vertical Scaling         Hardware dependent         VPS plan upgrade
+Load Balancing           Not needed                 Possible
+Auto-scaling             Not applicable             Manual or orchestrated
+Resource Adjustment      Unlimited (local)          VPS plan dependent
+
+USE CASES
+---------
+
+LOCAL TESTING IS BEST FOR:
+  ✓ Development and debugging
+  ✓ Feature testing before deployment
+  ✓ Learning and experimentation
+  ✓ Offline work
+  ✓ Rapid iteration
+  ✓ Cost-free testing
+  ✓ Full control over resources
+
+VPS DEPLOYMENT IS BEST FOR:
+  ✓ Production environment
+  ✓ 24/7 availability
+  ✓ Public access required
+  ✓ Team collaboration
+  ✓ Professional hosting
+  ✓ Scalable infrastructure
+  ✓ Remote access needed
+
+MIGRATION PATH
+--------------
+
+From Local to VPS:
+  1. Test thoroughly in local environment
+  2. Update Flask secret key in app.py
+  3. Provision VPS with AlmaLinux
+  4. Install Docker on VPS
+  5. Transfer application files (git or scp)
+  6. Use env.vps.example → .env
+  7. Run deploy-vps.sh
+  8. Configure firewall
+  9. Set up nginx reverse proxy (optional)
+  10. Configure SSL with Let's Encrypt (optional)
+  11. Set up automated backups
+  12. Configure monitoring
+  13. Test all functionality
+  14. Update DNS if using domain
+
+TROUBLESHOOTING QUICK REFERENCE
+--------------------------------
+
+Issue                    Local Solution              VPS Solution
+========================================================================================
+Port already in use      Change HOST_PORT in .env    Change HOST_PORT or stop conflict
+Cannot access app        Check Docker running        Check firewall, nginx config
+Container won't start    Check logs, rebuild         Check logs, permissions, SELinux
+Out of memory            Close other apps            Adjust limits or upgrade VPS
+Slow performance         More Docker resources       Optimize or upgrade VPS plan
+Permission errors        Check file permissions      Check UID 1000 ownership
+Database locked          Stop container, restart     Check for multiple instances
+Video processing fails   Check FFmpeg installed      Check disk space, memory
+
+PERFORMANCE EXPECTATIONS
+-------------------------
+
+                          LOCAL (Typical)            VPS (Typical)
+================================================================================
+Startup Time             5-15 seconds               10-30 seconds
+Video Processing         Fast (full CPU)            Moderate (limited CPU)
+Concurrent Users         1-5                        5-50 (depending on plan)
+Storage Limit            Disk dependent             Plan dependent
+Bandwidth                Unlimited                  Plan dependent
+Uptime                   While PC is on             99.9% (VPS SLA)
+
+RECOMMENDED VPS SPECIFICATIONS
+-------------------------------
+
+For Production Use:
+
+Minimum Specs (Light usage, <10 users):
+  - 1 vCPU
+  - 1 GB RAM
+  - 20 GB SSD
+  - 1 TB bandwidth
+
+Recommended Specs (Moderate usage, 10-50 users):
+  - 2 vCPU
+  - 2-4 GB RAM
+  - 50-100 GB SSD
+  - 2-3 TB bandwidth
+
+High Performance (Heavy usage, >50 users):
+  - 4+ vCPU
+  - 4-8 GB RAM
+  - 100-250 GB SSD
+  - 5+ TB bandwidth
+
+DECISION MATRIX
+---------------
+
+Choose LOCAL if:
+  ☑ Development/testing only
+  ☑ Single user access
+  ☑ No 24/7 requirement
+  ☑ Learning/experimentation
+  ☑ Budget is $0
+  ☑ Full hardware control desired
+  ☑ Offline capability needed
+
+Choose VPS if:
+  ☑ Production deployment
+  ☑ Multiple users/teams
+  ☑ 24/7 availability required
+  ☑ Public internet access needed
+  ☑ Budget for hosting available
+  ☑ Professional setup desired
+  ☑ Remote access required
+  ☑ Scalability needed
+
+QUICK COMMAND REFERENCE
+------------------------
+
+                        LOCAL                        VPS
+================================================================================
+Deploy                 ./deploy-local.bat           ./deploy-vps.sh
+View Logs              docker-compose logs -f       docker-compose logs -f
+Stop                   docker-compose down          docker-compose down
+Restart                docker-compose restart       docker-compose restart
+Status                 docker-compose ps            docker-compose ps
+Backup                 Manual copy                  ./backup-vps.sh
+Restore                Manual restore               ./restore-vps.sh
+Update                 git pull + rebuild           git pull + ./deploy-vps.sh
+
+SUMMARY
+-------
+
+Both deployment methods use the same core Docker configuration but with
+different environment settings optimized for their respective use cases.
+
+Local testing prioritizes:
+  - Ease of development
+  - Full resource access
+  - Quick iteration
+  - Debugging capability
+
+VPS deployment prioritizes:
+  - Security
+  - Reliability
+  - Resource conservation
+  - Production stability
+
+The flexible configuration allows seamless transition from local development
+to VPS production while maintaining consistency in the application behavior.

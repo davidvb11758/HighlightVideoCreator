@@ -1,0 +1,308 @@
+VPS DEPLOYMENT CHECKLIST (AlmaLinux/InMotion)
+==============================================
+
+PRE-DEPLOYMENT
+--------------
+☐ VPS provisioned with AlmaLinux
+☐ SSH access configured with key-based authentication
+☐ Domain name configured (optional, but recommended)
+☐ DNS A record pointing to VPS IP (if using domain)
+
+INITIAL SERVER SETUP
+--------------------
+☐ Update system packages:
+  sudo dnf update -y
+
+☐ Install essential tools:
+  sudo dnf install -y git curl wget nano vim
+
+☐ Create non-root user (if not exists):
+  sudo useradd -m -s /bin/bash appuser
+  sudo usermod -aG wheel appuser
+  sudo passwd appuser
+
+☐ Configure firewall:
+  sudo systemctl start firewalld
+  sudo systemctl enable firewalld
+
+DOCKER INSTALLATION
+-------------------
+☐ Add Docker repository:
+  sudo dnf config-manager --add-repo=https://download.docker.com/linux/centos/docker-ce.repo
+
+☐ Install Docker:
+  sudo dnf install -y docker-ce docker-ce-cli containerd.io
+
+☐ Start and enable Docker:
+  sudo systemctl start docker
+  sudo systemctl enable docker
+
+☐ Add user to docker group:
+  sudo usermod -aG docker $USER
+  # Log out and back in
+
+☐ Install Docker Compose:
+  sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+  sudo chmod +x /usr/local/bin/docker-compose
+
+☐ Verify Docker installation:
+  docker --version
+  docker-compose --version
+  docker run hello-world
+
+APPLICATION DEPLOYMENT
+----------------------
+☐ Choose deployment location:
+  cd /home/appuser  # or /opt or /var/www
+
+☐ Upload/clone application:
+  Option A: git clone <repository-url>
+  Option B: scp -r /local/path user@vps-ip:/remote/path
+
+☐ Navigate to application directory:
+  cd HilightVideoCreator
+
+☐ Set up environment file:
+  cp env.vps.example .env
+
+☐ Generate and set Flask secret key:
+  python generate-secret-key.py
+  # Copy the output and set FLASK_SECRET in .env file
+  nano .env  # Add FLASK_SECRET=<generated-key>
+
+☐ Create required directories:
+  mkdir -p data video_clips logs
+  chmod 755 data video_clips logs
+
+☐ Make deployment script executable:
+  chmod +x deploy-vps.sh
+
+☐ Build and deploy:
+  ./deploy-vps.sh
+
+☐ Verify container is running:
+  docker-compose ps
+  docker-compose logs
+
+FIREWALL CONFIGURATION
+----------------------
+☐ Allow application port (default 8080):
+  sudo firewall-cmd --permanent --add-port=8080/tcp
+  sudo firewall-cmd --reload
+
+☐ If using nginx reverse proxy, allow HTTP/HTTPS:
+  sudo firewall-cmd --permanent --add-service=http
+  sudo firewall-cmd --permanent --add-service=https
+  sudo firewall-cmd --reload
+
+☐ Verify firewall rules:
+  sudo firewall-cmd --list-all
+
+OPTIONAL: NGINX REVERSE PROXY
+------------------------------
+☐ Install Nginx:
+  sudo dnf install -y nginx
+  sudo systemctl start nginx
+  sudo systemctl enable nginx
+
+☐ Copy nginx configuration:
+  sudo cp nginx.conf.example /etc/nginx/conf.d/highlightcreator.conf
+
+☐ Edit nginx configuration:
+  sudo nano /etc/nginx/conf.d/highlightcreator.conf
+  # Replace your-domain.com with actual domain
+
+☐ Test nginx configuration:
+  sudo nginx -t
+
+☐ Reload nginx:
+  sudo systemctl reload nginx
+
+☐ Set SELinux boolean for nginx proxy (if SELinux enabled):
+  sudo setsebool -P httpd_can_network_connect 1
+
+OPTIONAL: SSL/TLS SETUP
+-----------------------
+☐ Install Certbot:
+  sudo dnf install -y certbot python3-certbot-nginx
+
+☐ Obtain SSL certificate:
+  sudo certbot --nginx -d your-domain.com -d www.your-domain.com
+
+☐ Test automatic renewal:
+  sudo certbot renew --dry-run
+
+☐ Verify HTTPS is working:
+  Open https://your-domain.com in browser
+
+AUTO-START ON BOOT
+------------------
+☐ Edit systemd service file:
+  nano highlightcreator.service
+  # Update WorkingDirectory path
+
+☐ Install systemd service:
+  sudo cp highlightcreator.service /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable highlightcreator
+  sudo systemctl start highlightcreator
+
+☐ Verify service status:
+  sudo systemctl status highlightcreator
+
+SECURITY HARDENING
+------------------
+☐ Verify Flask secret key is set in .env:
+  grep FLASK_SECRET .env
+  # Should be a long random string (64 characters)
+  # The deploy script will check this automatically
+
+☐ Disable root SSH login:
+  sudo nano /etc/ssh/sshd_config
+  # Set: PermitRootLogin no
+  sudo systemctl restart sshd
+
+☐ Configure automatic security updates:
+  sudo dnf install -y dnf-automatic
+  sudo systemctl enable --now dnf-automatic.timer
+
+☐ Set up fail2ban (optional):
+  sudo dnf install -y fail2ban
+  sudo systemctl enable --now fail2ban
+
+MONITORING & MAINTENANCE
+------------------------
+☐ Set up log rotation (already configured in docker-compose)
+
+☐ Configure disk space monitoring:
+  df -h  # Check available space
+
+☐ Set up backup script for data:
+  Create cron job for regular backups of data/ and video_clips/
+
+☐ Test application functionality:
+  - Access web interface
+  - Create a test video clip
+  - Verify video output
+  - Check logs for errors
+
+☐ Set up monitoring alerts (optional):
+  - CPU/Memory usage
+  - Disk space
+  - Container health
+  - Application errors
+
+BACKUP SETUP
+------------
+☐ Create backup directory:
+  mkdir -p /home/appuser/backups
+
+☐ Create backup script:
+  nano ~/backup-highlightcreator.sh
+  # Add backup commands
+
+☐ Make backup script executable:
+  chmod +x ~/backup-highlightcreator.sh
+
+☐ Set up cron job for automated backups:
+  crontab -e
+  # Add: 0 2 * * * /home/appuser/backup-highlightcreator.sh
+
+TESTING
+-------
+☐ Access application via IP/domain
+
+☐ Test basic functionality:
+  - Load homepage
+  - Create video clip
+  - Download video
+  - Check video quality
+
+☐ Monitor resource usage:
+  docker stats highlightcreator
+
+☐ Check logs for errors:
+  docker-compose logs --tail=100
+
+☐ Verify persistence after restart:
+  docker-compose restart
+  # Check if data persists
+
+POST-DEPLOYMENT
+---------------
+☐ Document deployment details:
+  - VPS IP address
+  - Domain name
+  - Firewall rules
+  - Nginx configuration
+  - SSL certificate details
+  - Backup locations
+
+☐ Share access information with team (if applicable)
+
+☐ Schedule first backup
+
+☐ Set calendar reminder for:
+  - Monthly security updates
+  - Quarterly backup verification
+  - SSL certificate renewal check (if manual)
+
+TROUBLESHOOTING COMMANDS
+------------------------
+If issues occur:
+
+Check container status:
+  docker-compose ps
+
+View logs:
+  docker-compose logs -f
+
+Restart container:
+  docker-compose restart
+
+Rebuild container:
+  docker-compose down
+  docker-compose up --build -d
+
+Check disk space:
+  df -h
+
+Check memory:
+  free -h
+
+Check Docker resources:
+  docker system df
+
+Clean unused Docker resources:
+  docker system prune -a
+
+MAINTENANCE SCHEDULE
+--------------------
+Daily:
+  - Monitor disk space
+  - Check application accessibility
+
+Weekly:
+  - Review logs for errors
+  - Check backup integrity
+
+Monthly:
+  - System updates: sudo dnf update
+  - Docker updates: sudo dnf update docker-ce
+  - Clean old video files (if needed)
+  - Review resource usage
+
+Quarterly:
+  - Review security configurations
+  - Test disaster recovery
+  - Update documentation
+
+USEFUL CONTACTS
+---------------
+InMotion Support: (Add your support contact)
+Domain Registrar: (Add your registrar)
+Team Lead: (Add contact)
+
+NOTES
+-----
+(Add any deployment-specific notes, customizations, or issues encountered)

@@ -1,0 +1,70 @@
+# Nginx reverse proxy configuration for Highlight Video Creator
+# Place this file in /etc/nginx/conf.d/highlightcreator.conf on your VPS
+
+# HTTP to HTTPS redirect (uncomment after SSL setup)
+# server {
+#     listen 80;
+#     server_name your-domain.com www.your-domain.com;
+#     return 301 https://$server_name$request_uri;
+# }
+
+# Main server block
+server {
+    listen 80;
+    # listen 443 ssl http2;  # Uncomment after SSL setup
+    server_name your-domain.com www.your-domain.com;
+
+    # SSL Configuration (uncomment after certbot setup)
+    # ssl_certificate /etc/letsencrypt/live/your-domain.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
+    # ssl_protocols TLSv1.2 TLSv1.3;
+    # ssl_ciphers HIGH:!aNULL:!MD5;
+    # ssl_prefer_server_ciphers on;
+
+    # Client max body size (for video uploads if you add that feature)
+    client_max_body_size 100M;
+
+    # Logging
+    access_log /var/log/nginx/highlightcreator_access.log;
+    error_log /var/log/nginx/highlightcreator_error.log;
+
+    # Main application proxy
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        
+        # Increase timeouts for video processing
+        proxy_read_timeout 300s;
+        proxy_connect_timeout 300s;
+        proxy_send_timeout 300s;
+        
+        # WebSocket support (if needed in future)
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+
+    # Optional: Serve static files directly from nginx for better performance
+    # Uncomment and adjust paths if you want nginx to serve static files
+    # location /static {
+    #     alias /path/to/app/static;
+    #     expires 1y;
+    #     add_header Cache-Control "public, immutable";
+    # }
+
+    # Optional: Direct video file serving (if you want nginx to serve videos)
+    # location /video_clips {
+    #     alias /path/to/app/video_clips;
+    #     add_header Content-Disposition 'attachment';
+    #     expires 1d;
+    # }
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    # add_header Strict-Transport-Security "max-age=31536000" always;  # Uncomment after SSL
+}
